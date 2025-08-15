@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ผู้ช่วยขายสินค้าสำหรับเด็ก | Kids Sales Assistant</title>
+  <meta name="description" content="เว็บผู้ช่วยขายสินค้าเด็ก: ค้นหา กรอง แนะนำชุดสินค้า รถเข็น คูปองส่วนลด และสรุปรายการสั่งซื้อ" />
+  <style>
+    :root{
+      --bg:#f9fafb;--card:#ffffff;--ink:#111827;--muted:#6b7280;
+      --brand:#2563eb;--brand-2:#1d4ed8;--ok:#059669;--warn:#b45309;--danger:#dc2626;
+      --border:#e5e7eb;--chip:#eef2ff;--radius:14px;--shadow:0 6px 24px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", "Noto Sans", sans-serif;
+      background:var(--bg); color:var(--ink);
+      line-height:1.45;
+    }
+    header{
+      position:sticky; top:0; z-index:50;
+      background:linear-gradient(180deg,#ffffff 0%, #ffffffcc 70%, #ffffff00 100%);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px}
+    .bar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .logo{display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.3px}
+    .logo .bubble{width:36px; height:36px; border-radius:10px; background:var(--brand); display:grid; place-items:center; color:#fff; font-weight:900}
+    .search{
+      display:flex; gap:8px; flex:1 1 340px; background:var(--card); border:1px solid var(--border); border-radius:999px; padding:8px 12px;
+    }
+    .search input{border:0; outline:0; flex:1; font-size:15px; background:transparent}
+    .pill{border-radius:999px; padding:8px 12px; border:1px solid var(--border); background:var(--card)}
+    .btn{
+      appearance:none; border:0; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
+      background:var(--brand); color:#fff; box-shadow:var(--shadow);
+    }
+    .btn.secondary{background:#fff; color:var(--brand); border:1px solid var(--brand)}
+    .btn.ghost{background:transparent; color:var(--brand); border:1px dashed var(--brand)}
+    main{padding:16px}
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: 1fr 320px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+      .cart{position:static; top:auto}
+    }
+    .panel{
+      background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+    }
+    .filters{padding:16px; display:grid; gap:12px}
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{padding:6px 10px; border-radius:999px; background:var(--chip); border:1px solid #c7d2fe; font-size:13px; cursor:pointer}
+    .chip.active{background:var(--brand); color:#fff; border-color:var(--brand)}
+    .catalog{display:grid; grid-template-columns: repeat( auto-fill, minmax(220px, 1fr) ); gap:12px; padding:16px}
+    .card{
+      background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow);
+      transition: transform .12s ease;
+    }
+    .card:focus-within, .card:hover{transform: translateY(-2px)}
+    .thumb{aspect-ratio: 4/3; background:linear-gradient(135deg,#e0f2fe,#e9d5ff); display:grid; place-items:center; font-weight:800; color:#0f172a}
+    .badge{font-size:12px; padding:4px 8px; border-radius:999px; background:#ecfeff; color:#0c4a6e; border:1px solid #a5f3fc; margin-right:6px}
+    .price{font-weight:900; font-size:18px}
+    .muted{color:var(--muted)}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:8px}
+    .qty{display:flex; gap:6px; align-items:center}
+    .qty button{width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:#fff; cursor:pointer}
+    .cart{position:sticky; top:80px;}
+    .cart .head{padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between}
+    .cart .list{max-height:420px; overflow:auto; padding:10px 12px; display:grid; gap:10px}
+    .cart .item{display:grid; grid-template-columns: 1fr auto; gap:8px; padding:8px; border:1px solid var(--border); border-radius:12px}
+    .cart .total{padding:12px 16px; border-top:1px dashed var(--border); display:grid; gap:8px}
+    .coupon{display:flex; gap:8px}
+    .safe{display:flex; gap:8px; align-items:center; font-size:13px; padding:8px 12px; background:#ecfdf5; color:#065f46; border-radius:10px; border:1px solid #a7f3d0}
+    .notice{display:flex; gap:8px; align-items:flex-start; font-size:13px; padding:8px 12px; background:#fff7ed; color:#7c2d12; border-radius:10px; border:1px solid #fed7aa}
+    details{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 12px}
+    summary{cursor:pointer; font-weight:700}
+    .foot{padding:16px; display:grid; gap:12px}
+    footer{padding:24px; text-align:center; color:var(--muted)}
+    .tiny{font-size:12px}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar" role="banner">
+      <div class="logo" aria-label="Kids Sales Assistant">
+        <div class="bubble" aria-hidden="true">K</div>
+        <div>
+          ผู้ช่วยขาย<span class="muted"> • สินค้าเด็ก</span><br />
+          <span class="tiny muted">ค้นหา • กรอง • แนะนำ • รถเข็น</span>
+        </div>
+      </div>
+
+      <label class="search" aria-label="ค้นหาสินค้า">
+        <span aria-hidden="true">🔎</span>
+        <input id="q" type="search" placeholder="ค้นหาชื่อสินค้า / แบรนด์ / แท็ก..." />
+        <button class="btn secondary" id="clearSearch" type="button">ล้าง</button>
+      </label>
+
+      <button class="btn" id="exportOrder" type="button" title="ดาวน์โหลดสรุปออเดอร์เป็น JSON">สรุปออเดอร์ ⬇️</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- LEFT: Catalog + Filters -->
+      <section aria-label="สินค้าทั้งหมด" class="panel">
+        <div class="filters" id="filters">
+          <div class="row">
+            <strong>ตัวกรองด่วน</strong>
+            <button class="btn ghost" id="resetFilters" type="button">รีเซ็ตตัวกรอง</button>
+          </div>
+          <div class="chips" id="ageChips" aria-label="ช่วงอายุ">
+            <span class="muted tiny">อายุ:</span>
+            <!-- chips inject by JS -->
+          </div>
+          <div class="chips" id="catChips" aria-label="หมวดหมู่">
+            <span class="muted tiny">หมวด:</span>
+          </div>
+          <div class="row">
+            <label class="pill">ราคาไม่เกิน
+              <input id="maxPrice" type="number" min="0" step="50" value="2000" style="width:100px; margin-left:6px"> บาท
+            </label>
+            <label class="pill">เรียงตาม
+              <select id="sortBy" style="border:0; outline:0; background:transparent; margin-left:6px">
+                <option value="popular">ความนิยม</option>
+                <option value="price-asc">ราคาจากน้อยไปมาก</option>
+                <option value="price-desc">ราคาจากมากไปน้อย</option>
+                <option value="age-asc">อายุต่ำ → สูง</option>
+              </select>
+            </label>
+            <div class="safe" title="ข้อเสนอแนะด้านความปลอดภัย">
+              ✅ สินค้าได้รับสัญลักษณ์ความปลอดภัย (EN71/ASTM) ในข้อมูลตัวอย่าง
+            </div>
+          </div>
+        </div>
+
+        <div id="catalog" class="catalog" role="list">
+          <!-- product cards injected by JS -->
+        </div>
+
+        <div class="foot">
+          <details>
+            <summary>คำถามที่พบบ่อย (FAQ)</summary>
+            <ul>
+              <li><strong>เลือกของตามอายุยังไง?</strong> ใช้ชิป “อายุ” ด้านบนเพื่อกรองสินค้าให้เหมาะสม</li>
+              <li><strong>โค้ดส่วนลดมีไหม?</strong> ทดลองใช้ <code>KID10</code> ลด 10% (ตัวอย่าง)</li>
+              <li><strong>สต็อกสินค้า?</strong> ในตัวอย่างนี้สต็อกเป็นข้อมูลจำลอง สามารถแก้ไขได้ในโค้ด</li>
+            </ul>
+          </details>
+          <div class="notice">
+            ℹ️ ข้อมูลสินค้าในหน้านี้เป็น <em>ตัวอย่าง</em> เพื่อใช้เป็นต้นแบบระบบขายจริง สามารถเพิ่ม/แก้ไขสินค้าในตัวแปร <code>PRODUCTS</code> ได้เลย
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Cart -->
+      <aside class="panel cart" aria-label="รถเข็น">
+        <div class="head">
+          <strong>รถเข็น</strong>
+          <button class="btn secondary tiny" id="clearCart" type="button">ล้างรถเข็น</button>
+        </div>
+        <div class="list" id="cartList" role="list"></div>
+        <div class="total">
+          <div class="coupon">
+            <input id="coupon" class="pill" placeholder="โค้ดส่วนลด (เช่น KID10)" />
+            <button id="applyCoupon" class="btn secondary" type="button">ใช้โค้ด</button>
+          </div>
+          <div class="row"><span class="muted">ยอดรวม</span><strong id="subTotal">-</strong></div>
+          <div class="row"><span class="muted">ส่วนลด</span><strong id="discount">-</strong></div>
+          <div class="row"><span class="muted">ค่าส่ง (ประมาณ)</span><strong id="shipping">-</strong></div>
+          <div class="row"><span>สุทธิ</span><strong class="price" id="grandTotal">-</strong></div>
+          <button class="btn" id="checkout" type="button">บันทึกออเดอร์</button>
+          <span class="tiny muted">* บันทึกลง LocalStorage และสามารถดาวน์โหลดเป็น JSON ได้</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    สร้างด้วย ❤️ เพื่อเป็นต้นแบบ — ปรับแต่งได้อิสระ
+    <div class="tiny">เวอร์ชันตัวอย่าง: 1.0</div>
+  </footer>
+
+  <template id="product-card">
+    <article class="card" role="listitem" tabindex="0">
+      <div class="thumb" data-thumb>ภาพสินค้า</div>
+      <div style="padding:12px; display:grid; gap:8px">
+        <div class="row">
+          <div style="font-weight:700" data-name>ชื่อสินค้า</div>
+          <span class="badge" title="ความปลอดภัยตามมาตรฐาน">EN71</span>
+        </div>
+        <div class="tiny muted" data-meta>หมวด • อายุ • แบรนด์</div>
+        <div class="row">
+          <span class="price" data-price>฿0.00</span>
+          <span class="tiny muted" data-stock>สต็อก: 0</span>
+        </div>
+        <div class="chips" data-tags></div>
+        <div class="row">
+          <div class="qty">
+            <button data-dec>-</button>
+            <input data-qty type="number" min="1" value="1" style="width:56px; padding:6px; border-radius:8px; border:1px solid var(--border)">
+            <button data-inc>+</button>
+          </div>
+          <button class="btn" data-add type="button">หยิบใส่รถเข็น</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    // ---------- Mock Data ----------
+    const PRODUCTS = [
+      {id:"TOY-001", name:"บล็อกไม้เสริมพัฒนาการ 50 ชิ้น", brand:"EduWood", category:"ของเล่นเสริมทักษะ", ageMin:2, ageMax:6, price:790, stock:15, rating:4.7, tags:["ไม้","มอเตอร์สกิล","STEM"], safety:["EN71"], thumb:"🧩"},
+      {id:"TOY-002", name:"ชุดระบายสีปลอดสาร", brand:"ColorJoy", category:"ศิลปะสร้างสรรค์", ageMin:3, ageMax:10, price:350, stock:40, rating:4.5, tags:["ปลอดสารพิษ","ล้างออกง่าย"], safety:["ASTM","EN71"], thumb:"🎨"},
+      {id:"TOY-003", name:"หนังสือนิทานภาพ 3 มิติ", brand:"StoryNest", category:"หนังสือเด็ก", ageMin:4, ageMax:8, price:420, stock:25, rating:4.6, tags:["อ่านสนุก","ภาพสวย"], safety:["EN71"], thumb:"📚"},
+      {id:"TOY-004", name:"หุ่นยนต์ประกอบพื้นฐาน", brand:"MiniBot", category:"หุ่นยนต์/วิทยาศาสตร์", ageMin:7, ageMax:12, price:1290, stock:12, rating:4.8, tags:["STEM","ประกอบเอง"], safety:["EN71"], thumb:"🤖"},
+      {id:"TOY-005", name:"สระน้ำเป่าลม 1.5 ม.", brand:"SplashKid", category:"กลางแจ้ง", ageMin:3, ageMax:9, price:990, stock:8, rating:4.2, tags:["หน้าร้อน","เสริมกล้ามเนื้อ"], safety:["EN71"], thumb:"🏊"},
+      {id:"TOY-006", name:"คาร์ซีท ISOFIX รุ่น SafeRide", brand:"SafeRide", category:"อุปกรณ์เดินทาง", ageMin:1, ageMax:6, price:3990, stock:6, rating:4.9, tags:["ISOFIX","ปลอดภัย"], safety:["ECE R44/04"], thumb:"🪑"},
+      {id:"TOY-007", name:"ชุดเครื่องครัวเด็ก 24 ชิ้น", brand:"HomePlay", category:"บทบาทสมมติ", ageMin:3, ageMax:8, price:690, stock:20, rating:4.4, tags:["บ้าน","เรียนรู้บทบาท"], safety:["EN71"], thumb:"🍳"},
+      {id:"TOY-008", name:"จิ๊กซอว์โลกสัตว์ 100 ชิ้น", brand:"PuzzleZoo", category:"จิ๊กซอว์", ageMin:6, ageMax:11, price:560, stock:18, rating:4.6, tags:["ภูมิศาสตร์","สัตว์"], safety:["EN71"], thumb:"🦁"},
+      {id:"TOY-009", name:"สมุดระบายสีเลขตามช่อง", brand:"NumArt", category:"ศิลปะสร้างสรรค์", ageMin:5, ageMax:10, price:199, stock:50, rating:4.3, tags:["โฟกัส","ฝึกสมาธิ"], safety:["EN71"], thumb:"🖍️"},
+      {id:"TOY-010", name:"กระดานแม่เหล็กเขียน-ลบ", brand:"MagBoard", category:"การเรียนรู้", ageMin:3, ageMax:9, price:450, stock:22, rating:4.5, tags:["เขียนลบ","ซ้ำได้"], safety:["EN71"], thumb:"🔤"}
+    ];
+
+    const AGE_SEGMENTS = [
+      {id:"0-2", label:"0–2 ปี", min:0, max:2},
+      {id:"3-5", label:"3–5 ปี", min:3, max:5},
+      {id:"6-8", label:"6–8 ปี", min:6, max:8},
+      {id:"9-12", label:"9–12 ปี", min:9, max:12}
+    ];
+
+    const CATEGORIES = [...new Set(PRODUCTS.map(p=>p.category))];
+
+    // ---------- Helpers ----------
+    const THB = new Intl.NumberFormat('th-TH', {style:'currency', currency:'THB'});
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const on = (el, ev, fn) => el.addEventListener(ev, fn);
+
+    function saveLS(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function readLS(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch{ return fallback; } }
+
+    // ---------- State ----------
+    const state = {
+      q: "", maxPrice: 2000, age: null, category: null, sortBy: "popular",
+      cart: readLS("kids.cart", {}),
+      coupon: readLS("kids.coupon", ""),
+    };
+
+    // ---------- UI: Build Filters ----------
+    function buildChips(){
+      const ageWrap = $("#ageChips");
+      AGE_SEGMENTS.forEach(seg=>{
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.textContent = seg.label;
+        chip.setAttribute("data-id", seg.id);
+        on(chip, "click", ()=>{
+          state.age = (state.age === seg.id) ? null : seg.id;
+          updateActiveChips();
+          renderCatalog();
+        });
+        ageWrap.appendChild(chip);
+      });
+
+      const catWrap = $("#catChips");
+      CATEGORIES.forEach(cat=>{
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.textContent = cat;
+        chip.setAttribute("data-id", cat);
+        on(chip, "click", ()=>{
+          state.category = (state.category === cat) ? null : cat;
+          updateActiveChips();
+          renderCatalog();
+        });
+        catWrap.appendChild(chip);
+      });
+    }
+    function updateActiveChips(){
+      $$("#ageChips .chip").forEach(c=>c.classList.toggle("active", c.dataset.id===state.age));
+      $$("#catChips .chip").forEach(c=>c.classList.toggle("active", c.dataset.id===state.category));
+    }
+
+    // ---------- Catalog Rendering ----------
+    function productMatches(p){
+      const text = (state.q || "").toLowerCase();
+      const matchText = !text || [p.name,p.brand, ...(p.tags||[])].join(" ").toLowerCase().includes(text);
+      const matchPrice = p.price <= state.maxPrice;
+      const matchCat = !state.category || p.category === state.category;
+
+      let matchAge = true;
+      if(state.age){
+        const seg = AGE_SEGMENTS.find(a=>a.id===state.age);
+        matchAge = !(p.ageMax < seg.min || p.ageMin > seg.max);
+      }
+      return matchText && matchPrice && matchCat && matchAge;
+    }
+
+    function sortProducts(list){
+      switch(state.sortBy){
+        case "price-asc": return list.sort((a,b)=>a.price-b.price);
+        case "price-desc": return list.sort((a,b)=>b.price-a.price);
+        case "age-asc": return list.sort((a,b)=>a.ageMin-b.ageMin);
+        default: return list.sort((a,b)=>b.rating-a.rating); // popularity proxy
+      }
+    }
+
+    function renderCatalog(){
+      const host = $("#catalog"); host.innerHTML = "";
+      const filtered = sortProducts(PRODUCTS.filter(productMatches));
+      if(filtered.length===0){
+        const empty = document.createElement("div");
+        empty.className="notice";
+        empty.innerHTML="ไม่พบสินค้าที่ตรงกับเงื่อนไข ลองขยายช่วงราคา / ล้างตัวกรอง";
+        host.appendChild(empty); return;
+      }
+      filtered.forEach(p=>host.appendChild(renderCard(p)));
+    }
+
+    function renderCard(p){
+      const tpl = $("#product-card").content.cloneNode(true);
+      tpl.querySelector("[data-thumb]").textContent = p.thumb || "🧸";
+      tpl.querySelector("[data-name]").textContent = p.name;
+      tpl.querySelector("[data-meta]").textContent = `${p.category} • ${p.brand} • เหมาะอายุ ${p.ageMin}–${p.ageMax} ปี • ★ ${p.rating}`;
+      tpl.querySelector("[data-price]").textContent = THB.format(p.price);
+      tpl.querySelector("[data-stock]").textContent = `สต็อก: ${p.stock}`;
+
+      const tagHost = tpl.querySelector("[data-tags]");
+      (p.tags||[]).forEach(t=>{
+        const span = document.createElement("span");
+        span.className="chip";
+        span.textContent = `#${t}`;
+        span.title = "คลิกเพื่อค้นหาแท็กนี้";
+        on(span, "click", ()=>{
+          $("#q").value = t;
+          state.q = t.toLowerCase();
+          renderCatalog();
+        });
+        tagHost.appendChild(span);
+      });
+
+      const qty = tpl.querySelector("[data-qty]");
+      on(tpl.querySelector("[data-inc]"), "click", ()=> qty.stepUp());
+      on(tpl.querySelector("[data-dec]"), "click", ()=> qty.stepDown());
+      on(tpl.querySelector("[data-add]"), "click", ()=>{
+        const n = Math.max(1, parseInt(qty.value||"1",10));
+        addToCart(p.id, n);
+      });
+
+      return tpl;
+    }
+
+    // ---------- Cart ----------
+    function addToCart(id, qty=1){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      const current = state.cart[id]?.qty || 0;
+      const max = p.stock;
+      const next = Math.min(current + qty, max);
+      state.cart[id] = { id, qty: next, price: p.price };
+      saveLS("kids.cart", state.cart);
+      renderCart();
+    }
+
+    function removeFromCart(id){
+      delete state.cart[id];
+      saveLS("kids.cart", state.cart);
+      renderCart();
+    }
+
+    function setQty(id, qty){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      state.cart[id].qty = Math.max(1, Math.min(qty, p.stock));
+      saveLS("kids.cart", state.cart);
+      renderCart();
+    }
+
+    function cartItems(){
+      return Object.values(state.cart).map(item=>{
+        const p = PRODUCTS.find(x=>x.id===item.id);
+        return {...item, name:p.name, brand:p.brand, thumb:p.thumb, max:p.stock};
+      });
+    }
+
+    function estimateShipping(subtotal){
+      if(subtotal===0) return 0;
+      if(subtotal >= 1500) return 0;
+      return 60; // flat example
+    }
+
+    function computeTotals(){
+      const items = cartItems();
+      const sub = items.reduce((s,it)=> s + it.price * it.qty, 0);
+      let discount = 0;
+      // simple coupon demo
+      if((state.coupon||"").toUpperCase()==="KID10") discount = sub * 0.10;
+      const shipping = estimateShipping(sub - discount);
+      const grand = Math.max(0, sub - discount) + shipping;
+      return {sub, discount, shipping, grand, items};
+    }
+
+    function renderCart(){
+      // list
+      const host = $("#cartList"); host.innerHTML = "";
+      const items = cartItems();
+      if(items.length===0){
+        const empty = document.createElement("div");
+        empty.className="notice";
+        empty.innerHTML="รถเข็นว่างเปล่า — เลือกสินค้าจากด้านซ้ายเพื่อเริ่มขายได้เลย";
+        host.appendChild(empty);
+      }else{
+        items.forEach(it=>{
+          const row = document.createElement("div");
+          row.className="item";
+          row.innerHTML = `
+            <div>
+              <div><strong>${it.thumb || "🧸"} ${it.name}</strong></div>
+              <div class="tiny muted">ราคา ${THB.format(it.price)} • สูงสุด ${it.max} ชิ้น</div>
+              <div class="qty" style="margin-top:6px">
+                <button aria-label="ลดจำนวน" data-act="dec">-</button>
+                <input type="number" min="1" max="${it.max}" value="${it.qty}" data-act="qty" style="width:56px; padding:6px; border-radius:8px; border:1px solid var(--border)">
+                <button aria-label="เพิ่มจำนวน" data-act="inc">+</button>
+              </div>
+            </div>
+            <div style="display:grid; gap:6px; justify-items:end">
+              <button class="btn secondary tiny" data-act="rm">ลบ</button>
+              <div><strong>${THB.format(it.qty * it.price)}</strong></div>
+            </div>`;
+          on(row.querySelector('[data-act="rm"]'), "click", ()=> removeFromCart(it.id));
+          const qtyInput = row.querySelector('[data-act="qty"]');
+          on(qtyInput, "input", ()=> setQty(it.id, parseInt(qtyInput.value||"1",10)));
+          on(row.querySelector('[data-act="inc"]'), "click", ()=>{ qtyInput.stepUp(); qtyInput.dispatchEvent(new Event('input')); });
+          on(row.querySelector('[data-act="dec"]'), "click", ()=>{ qtyInput.stepDown(); qtyInput.dispatchEvent(new Event('input')); });
+          host.appendChild(row);
+        });
+      }
+
+      // totals
+      const {sub, discount, shipping, grand} = computeTotals();
+      $("#subTotal").textContent = THB.format(sub);
+      $("#discount").textContent = discount ? `− ${THB.format(discount)}` : THB.format(0);
+      $("#shipping").textContent = shipping ? THB.format(shipping) : "ฟรี";
+      $("#grandTotal").textContent = THB.format(grand);
+    }
+
+    // ---------- Export / Order Save ----------
+    function exportOrder(){
+      const {items, sub, discount, shipping, grand} = computeTotals();
+      const order = {
+        id: `ORDER-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        coupon: state.coupon || null,
+        items: items.map(i=>({id:i.id, name:i.name, qty:i.qty, unitPrice:i.price, lineTotal:i.qty*i.price})),
+        totals: { sub, discount, shipping, grand, currency:"THB" }
+      };
+      const blob = new Blob([JSON.stringify(order, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${order.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- Recommendations (simple cross-sell) ----------
+    function recommendBundles(){
+      // ถ้าเลือก "บล็อกไม้" แนะนำ "กระดานเขียน" หรือ "หนังสือ"
+      const ids = Object.keys(state.cart);
+      const rec = [];
+      if(ids.includes("TOY-001")){
+        rec.push("TOY-010","TOY-003");
+      }
+      if(ids.includes("TOY-004")){
+        rec.push("TOY-008");
+      }
+      // แสดงเป็น banner เล็กๆ บนสุดของแคตตาล็อก
+      const host = $("#catalog");
+      if(!host) return;
+      const uniq = [...new Set(rec)].filter(id=>!ids.includes(id));
+      if(uniq.length){
+        const bar = document.createElement("div");
+        bar.className="panel";
+        bar.style.gridColumn = "1 / -1";
+        bar.style.padding = "10px 12px";
+        bar.innerHTML = `<strong>แนะนำเพิ่มเติม:</strong> ${uniq.map(id=>{
+          const p = PRODUCTS.find(x=>x.id===id);
+          return `<button class="chip" data-add="${id}" title="${p.name}">+ ${p.thumb||"🧸"} ${p.name}</button>`;
+        }).join(" ")}`;
+        host.prepend(bar);
+        bar.querySelectorAll("[data-add]").forEach(btn=>{
+          on(btn, "click", ()=> addToCart(btn.dataset.add, 1));
+        });
+      }
+    }
+
+    // ---------- Events / Init ----------
+    function attachEvents(){
+      on($("#q"), "input", e=>{ state.q = e.target.value.trim().toLowerCase(); renderCatalog(); });
+      on($("#clearSearch"), "click", ()=>{ $("#q").value=""; state.q=""; renderCatalog(); });
+
+      on($("#maxPrice"), "input", e=>{ state.maxPrice = Number(e.target.value||0); renderCatalog(); });
+      on($("#sortBy"), "change", e=>{ state.sortBy = e.target.value; renderCatalog(); });
+
+      on($("#resetFilters"), "click", ()=>{
+        state.q=""; $("#q").value="";
+        state.maxPrice=2000; $("#maxPrice").value=2000;
+        state.age=null; state.category=null; state.sortBy="popular"; $("#sortBy").value="popular";
+        updateActiveChips(); renderCatalog();
+      });
+
+      on($("#applyCoupon"), "click", ()=>{
+        state.coupon = ($("#coupon").value||"").trim();
+        saveLS("kids.coupon", state.coupon);
+        renderCart();
+      });
+      $("#coupon").value = state.coupon || "";
+
+      on($("#clearCart"), "click", ()=>{ state.cart={}; saveLS("kids.cart", state.cart); renderCart(); });
+      on($("#checkout"), "click", ()=>{
+        saveLS("kids.lastOrder", computeTotals());
+        alert("บันทึกออเดอร์เรียบร้อย (ลองดาวน์โหลด JSON ได้)");
+      });
+      on($("#exportOrder"), "click", exportOrder);
+    }
+
+    function init(){
+      buildChips(); updateActiveChips();
+      attachEvents();
+      renderCatalog(); renderCart();
+    }
+    document.addEventListener("DOMContentLoaded", init);
+
+    // Re-render recommendations when cart changes
+    const origRenderCatalog = renderCatalog;
+    renderCatalog = function(){
+      // call original
+      origRenderCatalog();
+      recommendBundles();
+    }
+  </script>
+</body>
+</html>
